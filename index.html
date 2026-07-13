@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA - AI Virtual Assistant Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background glowing blobs -->
+    <div class="blob-container">
+        <div class="blob blob-purple"></div>
+        <div class="blob blob-blue"></div>
+        <div class="blob blob-pink"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-orb">
+                    <div class="logo-inner"></div>
+                </div>
+                <div class="brand-text">
+                    <h1>AURA</h1>
+                    <span>AI VIRTUAL ASSISTANT</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <div id="connectionStatus" class="status-indicator disconnected">
+                    <span class="status-dot"></span>
+                    <span class="status-label">Offline</span>
+                </div>
+                <button id="openSettingsBtn" class="icon-btn" title="Settings">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD GRID -->
+        <main class="dashboard-grid">
+            
+            <!-- LEFT PANEL: CAMERA & FACE RECOGNITION -->
+            <section class="panel camera-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-video"></i> Perception Engine</h2>
+                    <span id="activeUserTag" class="badge">Detecting...</span>
+                </div>
+                <div class="camera-feed-container">
+                    <video id="webcamVideo" autoplay playsinline muted style="display:none;"></video>
+                    <canvas id="cameraCanvas"></canvas>
+                    
+                    <div id="enrollmentOverlay" class="enroll-progress-overlay hidden">
+                        <div class="enroll-spinner"></div>
+                        <div class="enroll-progress-text">Capturing: 0/20</div>
+                    </div>
+                </div>
+                
+                <div class="camera-controls">
+                    <div class="enroll-form">
+                        <input type="text" id="enrollNameInput" placeholder="Enter name to enroll..." autocomplete="off">
+                        <button id="enrollBtn" class="btn btn-secondary">
+                            <i class="fa-solid fa-user-plus"></i> Enroll Face
+                        </button>
+                        <button id="cancelEnrollBtn" class="btn btn-danger hidden">Cancel</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: SMART NLP CHAT -->
+            <section class="panel chat-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-brain"></i> Cognition Center</h2>
+                    <div class="voice-selector-wrapper">
+                        <select id="voiceModeSelect" title="Voice Mode">
+                            <option value="browser">Browser Voice</option>
+                            <option value="backend">Host Voice</option>
+                            <option value="silent">Text Only</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Chat Window -->
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message system-message">
+                        <div class="message-content">
+                            AURA system initialized. I'm ready to assist you. Ask me a question or try a command!
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Visualizer Waveform -->
+                <div class="waveform-container" id="visualWaveform">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+
+                <!-- Input Panel -->
+                <div class="chat-input-area">
+                    <button id="voiceListenBtn" class="mic-btn" title="Speak to AURA">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <div class="input-wrapper">
+                        <input type="text" id="chatInput" placeholder="Type a command or ask a question..." autocomplete="off">
+                        <button id="chatSendBtn" class="send-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SYSTEM METRICS & ACTIONS BOARD -->
+            <section class="panel bottom-panel col-span-2">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-terminal"></i> Task Automation & Host Telemetry</h2>
+                </div>
+                <div class="bottom-panel-content">
+                    
+                    <!-- Quick Automations Grid -->
+                    <div class="action-grid">
+                        <button class="action-card" data-cmd="take screenshot">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>Screenshot</span>
+                        </button>
+                        <button class="action-card" data-cmd="open notepad">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span>Notepad</span>
+                        </button>
+                        <button class="action-card" data-cmd="open calculator">
+                            <i class="fa-solid fa-calculator"></i>
+                            <span>Calculator</span>
+                        </button>
+                        <button class="action-card" data-cmd="lock workstation">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Lock PC</span>
+                        </button>
+                        <button class="action-card" data-cmd="volume up">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>Volume Up</span>
+                        </button>
+                        <button class="action-card" data-cmd="volume down">
+                            <i class="fa-solid fa-volume-low"></i>
+                            <span>Volume Down</span>
+                        </button>
+                        <button class="action-card" data-cmd="system status">
+                            <i class="fa-solid fa-heartbeat"></i>
+                            <span>Diagnostics</span>
+                        </button>
+                    </div>
+
+                    <!-- Telemetry Dashboard -->
+                    <div class="telemetry-dashboard">
+                        <div class="metric-progress">
+                            <svg class="progress-ring" width="80" height="80">
+                                <circle class="progress-ring__background" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="transparent" r="32" cx="40" cy="40"/>
+                                <circle id="cpuProgress" class="progress-ring__circle stroke-cyan" stroke-width="6" fill="transparent" r="32" cx="40" cy="40"/>
+                            </svg>
+                            <div class="metric-info">
+                                <span class="metric-value" id="cpuVal">0%</span>
+                                <span class="metric-label">CPU LOAD</span>
+                            </div>
+                        </div>
+                        
+                        <div class="metric-progress">
+                            <svg class="progress-ring" width="80" height="80">
+                                <circle class="progress-ring__background" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="transparent" r="32" cx="40" cy="40"/>
+                                <circle id="ramProgress" class="progress-ring__circle stroke-pink" stroke-width="6" fill="transparent" r="32" cx="40" cy="40"/>
+                            </svg>
+                            <div class="metric-info">
+                                <span class="metric-value" id="ramVal">0%</span>
+                                <span class="metric-label">RAM USAGE</span>
+                            </div>
+                        </div>
+
+                        <div class="telemetry-info-panel">
+                            <div class="info-row">
+                                <span class="lbl"><i class="fa-solid fa-user-check"></i> Recognized User:</span>
+                                <span class="val" id="telemetryUser">Unknown</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="lbl"><i class="fa-solid fa-hdd"></i> Disk Load:</span>
+                                <span class="val" id="telemetryDisk">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-gear"></i> System Settings</h3>
+                <button id="closeSettingsBtn" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="apiKeyInput">Gemini API Key</label>
+                    <div class="input-password-wrapper">
+                        <input type="password" id="apiKeyInput" placeholder="Enter your Gemini API key...">
+                        <button id="toggleApiKeyVisibility" class="visibility-toggle">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    <small>Used for general smart dialog responses. Leave empty to use local response rules.</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Enrolled Users in System</label>
+                    <ul class="users-list" id="enrolledUsersList">
+                        <li>No faces enrolled yet.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
